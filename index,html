@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador AF - Administración y Finanzas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: radial-gradient(circle at top right, #064e3b, #020617); color: white; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .glass-card { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(20px); border: 1px solid rgba(16, 185, 129, 0.2); }
+        .modal-bg { background: rgba(0,0,0,0.9); display: none; position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; }
+        .logo-box { width: 70px; height: 70px; background: white; border-radius: 10px; padding: 4px; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+    <div id="video-modal" class="modal-bg" onclick="closeVideo()">
+        <div class="w-full max-w-4xl aspect-video bg-black relative rounded-2xl overflow-hidden" onclick="event.stopPropagation()">
+            <iframe id="video-frame" class="w-full h-full" src="" frameborder="0" allowfullscreen></iframe>
+            <button onclick="closeVideo()" class="absolute top-4 right-4 bg-white/20 p-2 rounded-full">✕</button>
+        </div>
+    </div>
+
+    <div id="app" class="w-full max-w-2xl px-6">
+        <div class="flex justify-between items-center mb-6">
+            <div class="logo-box shadow-xl shadow-emerald-900/20"><img id="logo-af" src="" alt="Logo" class="max-w-full max-h-full object-contain"></div>
+            <div class="text-right"><p class="text-[10px] text-emerald-500 font-bold tracking-widest uppercase">Grado Superior</p><h2 class="text-white font-black italic">ADMÓN. Y FINANZAS</h2></div>
+        </div>
+
+        <div id="start" class="glass-card p-10 rounded-3xl text-center border-t-4 border-emerald-500 shadow-2xl">
+            <h1 class="text-3xl font-black mb-4 tracking-tighter uppercase text-emerald-400">Finance Master</h1>
+            <p class="text-slate-300 mb-10">Controla el flujo de caja, los impuestos y la rentabilidad de una empresa.</p>
+            <div class="flex flex-col gap-3">
+                <button onclick="start()" class="bg-emerald-600 py-4 rounded-xl font-bold text-xl hover:bg-emerald-500">Iniciar Auditoría</button>
+                <button onclick="openVideo()" class="bg-white/5 py-3 rounded-xl flex items-center justify-center gap-2 border border-emerald-500/30">🎥 Vídeo del Ciclo</button>
+            </div>
+        </div>
+
+        <div id="game" class="hidden glass-card p-10 rounded-3xl">
+            <div class="flex justify-between items-center mb-6 border-b border-emerald-500/20 pb-4">
+                <span id="step" class="text-emerald-500 font-bold text-xs">CASO 01</span>
+                <span id="cash" class="font-mono text-emerald-400 font-bold">100.000€</span>
+            </div>
+            <h2 id="q-title" class="text-xl font-bold mb-4"></h2>
+            <p id="q-desc" class="text-emerald-100/70 mb-8 text-sm italic"></p>
+            <div id="opts" class="space-y-3"></div>
+        </div>
+
+        <div id="res" class="hidden glass-card p-10 rounded-3xl text-center border-b-8 border-emerald-500">
+            <h2 id="res-tag" class="text-4xl font-black mb-6">PERFIL</h2>
+            <p id="res-desc" class="text-slate-400 mb-10 text-sm"></p>
+            <button onclick="openVideo()" class="w-full bg-emerald-600 py-4 rounded-xl font-bold mb-4">Ver Vídeo del Ciclo</button>
+            <button onclick="location.reload()" class="text-slate-600 text-xs font-bold uppercase">Reiniciar</button>
+        </div>
+    </div>
+
+    <script>
+        const LOGO_URL = "URL_DE_TU_LOGO_AQUI";
+        const VIDEO_URL = "https://www.youtube.com/embed/TU_ID_VIDEO";
+        document.getElementById('logo-af').src = LOGO_URL;
+
+        function openVideo() { document.getElementById('video-frame').src = VIDEO_URL; document.getElementById('video-modal').style.display = 'flex'; }
+        function closeVideo() { document.getElementById('video-frame').src = ""; document.getElementById('video-modal').style.display = 'none'; }
+
+        const cases = [
+            { t: "Inversión Flota", d: "Coches eléctricos para la empresa. ¿Cómo pagamos 50k€?", c: [{ t: "Leasing Financiero", p: 10, cash: -500 }, { t: "Pago al contado", p: 5, cash: -50000 }] },
+            { t: "Cierre de IVA", d: "Ventas 100k, Compras 60k. Liquidación trimestral.", c: [{ t: "Hacemos la declaración (8.400€)", p: 10, cash: -8400 }, { t: "Aplazamos pago con interés", p: 6, cash: -200 }] }
+        ];
+        let idx = 0; let score = 0; let money = 100000;
+        function start() { document.getElementById('start').classList.add('hidden'); document.getElementById('game').classList.remove('hidden'); show(); }
+        function show() {
+            const s = cases[idx]; document.getElementById('step').innerText = `CASO ${idx+1}/${cases.length}`;
+            document.getElementById('cash').innerText = `${money.toLocaleString()}€`;
+            document.getElementById('q-title').innerText = s.t; document.getElementById('q-desc').innerText = s.d;
+            const container = document.getElementById('opts'); container.innerHTML = '';
+            s.c.forEach(o => {
+                const b = document.createElement('button'); b.className = "w-full text-left p-4 bg-white/5 border border-emerald-500/20 rounded-xl hover:bg-emerald-600";
+                b.innerText = o.t; b.onclick = () => { score += o.p; money += o.cash; idx++; if(idx < cases.length) show(); else finish(); };
+                container.appendChild(b);
+            });
+        }
+        function finish() {
+            document.getElementById('game').classList.add('hidden'); document.getElementById('res').classList.remove('hidden');
+            document.getElementById('res-tag').innerText = score > 15 ? "DIRECTOR FINANCIERO" : "AUXILIAR";
+            document.getElementById('res-desc').innerText = "Has gestionado el capital con éxito.";
+        }
+    </script>
+</body>
+</html>
